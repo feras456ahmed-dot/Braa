@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الخبير المالي - أبو البراء</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+
+    <style>
+        :root { --neon: #00bfff; --bg: #050b18; --card: #0b1224; }
+        body { margin: 0; font-family: 'Arial', sans-serif; background: var(--bg); color: #fff; overflow-x: hidden; }
+        
+        /* واجهة الدخول النيون */
+        .auth-container { display: flex; align-items: center; justify-content: center; height: 100vh; }
+        .auth-box { border: 2px solid var(--neon); padding: 30px; border-radius: 15px; box-shadow: 0 0 20px var(--neon); text-align: center; width: 90%; max-width: 400px; background: var(--card); }
+        
+        input { width: 100%; padding: 12px; margin: 10px 0; background: #000; border: 1px solid var(--neon); color: #fff; border-radius: 8px; text-align: center; box-sizing: border-box; }
+        .btn { background: var(--neon); color: #000; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn:hover { box-shadow: 0 0 15px var(--neon); transform: scale(1.02); }
+
+        .hidden { display: none !important; }
+        
+        /* واجهة الداشبورد */
+        .dashboard { padding: 20px; text-align: center; }
+        .nav-btn { display: flex; flex-direction: column; gap: 15px; margin-top: 50px; }
+        .big-btn { padding: 30px; font-size: 20px; border: 2px solid var(--neon); background: var(--card); color: var(--neon); border-radius: 15px; cursor: pointer; text-shadow: 0 0 5px var(--neon); }
+    </style>
+</head>
+<body>
+
+    <div id="step1" class="auth-container">
+        <div class="auth-box">
+            <h2 style="color: var(--neon);">قفل الأمان</h2>
+            <p>أدخل الكود المستلم من بوت التلجرام</p>
+            <input type="text" id="tgCode" placeholder="Code Telegram">
+            <button class="btn" onclick="checkTelegramCode()">تحقق ودخول</button>
+        </div>
+    </div>
+
+    <div id="step2" class="auth-container hidden">
+        <div class="auth-box">
+            <h2 style="color: var(--neon);">تسجيل الدخول</h2>
+            <input type="email" id="userEmail" placeholder="البريد الإلكتروني">
+            <input type="password" id="userPass" placeholder="كلمة المرور">
+            <button class="btn" onclick="loginUser()">دخول للنظام</button>
+            <p style="font-size: 12px; margin-top: 10px;">أو <span onclick="registerUser()" style="color:var(--neon); cursor:pointer;">إنشاء حساب جديد</span></p>
+        </div>
+    </div>
+
+    <div id="mainDashboard" class="dashboard hidden">
+        <h1 style="text-shadow: 0 0 10px var(--neon);">نظام الخبير المالي (أبو البراء)</h1>
+        <div class="nav-btn">
+            <button class="big-btn" onclick="alert('جارِ تجهيز الدفتر الذكي...')">📗 دفتر التسجيل</button>
+            <button class="big-btn" onclick="alert('جارِ تجهيز السجل النهائي...')">📑 السجل النهائي</button>
+            <button class="big-btn" onclick="alert('جارِ تجهيز الإحصائيات...')">📊 إحصائياتي</button>
+        </div>
+    </div>
+
+    <script>
+        // إعدادات Firebase الخاصة بك
+        const firebaseConfig = {
+          apiKey: "AIzaSyBFPGYvbSgDO7OlenXoYSsfcExv5T83lUo",
+          authDomain: "braa-app.firebaseapp.com",
+          databaseURL: "https://braa-app-default-rtdb.firebaseio.com",
+          projectId: "braa-app",
+          storageBucket: "braa-app.firebasestorage.app",
+          messagingSenderId: "495699706446",
+          appId: "1:495699706446:web:299377a52ba9d2c10e391f"
+        };
+
+        // بدء التشغيل
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        // 1. فحص كود التلجرام (مبدئياً الكود هو 2026)
+        function checkTelegramCode() {
+            const code = document.getElementById('tgCode').value;
+            if(code === "2026") { // سنقوم لاحقاً بربطه بالبوت الفعلي
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+            } else {
+                alert("كود التلجرام غير صحيح!");
+            }
+        }
+
+        // 2. إنشاء حساب جديد
+        function registerUser() {
+            const email = document.getElementById('userEmail').value;
+            const pass = document.getElementById('userPass').value;
+            auth.createUserWithEmailAndPassword(email, pass)
+                .then(() => alert("تم إنشاء الحساب بنجاح! يمكنك الدخول الآن."))
+                .catch(err => alert(err.message));
+        }
+
+        // 3. تسجيل الدخول
+        function loginUser() {
+            const email = document.getElementById('userEmail').value;
+            const pass = document.getElementById('userPass').value;
+            auth.signInWithEmailAndPassword(email, pass)
+                .then(() => {
+                    document.getElementById('step2').classList.add('hidden');
+                    document.getElementById('mainDashboard').classList.remove('hidden');
+                })
+                .catch(err => alert("خطأ في البيانات: " + err.message));
+        }
+    </script>
+</body>
+</html>
